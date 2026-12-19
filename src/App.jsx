@@ -1,49 +1,39 @@
-import React from 'react';
-import useLenis from './hooks/useLenis';
-import Hero from './components/Hero';
-import BentoGrid from './components/BentoGrid';
-import Projects from './components/Projects';
-import { AboutSection, EducationSection, ExperienceSection, CertificationsSection } from './components/DetailedSections';
-import FloatingSkills from './components/FloatingSkills';
-import Cursor from './components/Cursor';
-import GalaxyBackground from './components/GalaxyBackground';
-import JarvisBot from './components/JarvisBot';
-import Footer from './components/Footer';
+import {useEffect, useState} from 'react'
+import Signal from './components/Signal'
+import {Hero, Work, More} from './components/Work'
+import {Profile,Contact} from './components/Profile'
+import Icon from './components/Icon'
+import Nova from './components/Nova'
 
-function App() {
-  useLenis();
-
-  return (
-    <div className="min-h-screen relative text-white overflow-hidden">
-      {/* Dynamic Galaxy Background */}
-      <GalaxyBackground />
-
-      {/* Custom Cursor */}
-      <Cursor />
-
-      {/* Main Content Wrapper */}
-      <div className="relative z-10 space-y-0">
-        <Hero />
-        <BentoGrid />
-
-        {/* Premium Sections */}
-        <AboutSection />
-        <EducationSection />
-        <ExperienceSection />
-        <Projects />
-        <CertificationsSection />
-
-        {/* Interactive Floating Skills — replaces static SkillsSection */}
-        <FloatingSkills />
-
-        {/* Footer */}
-        <Footer />
-      </div>
-
-      {/* Nova AI Assistant */}
-      <JarvisBot />
-    </div>
-  );
+function Nav(){
+  const [open,toggle]=useState(false)
+  useEffect(()=>{
+    const header=document.querySelector('header')
+    function handleScroll(){header.classList.toggle('scrolled',window.scrollY>32)}
+    handleScroll()
+    window.addEventListener('scroll',handleScroll,{passive:true})
+    return ()=>window.removeEventListener('scroll',handleScroll)
+  },[])
+  return <header className={open?'open':''} onKeyDown={e=>{
+    if(e.key==='Escape'){toggle(false);document.querySelector('.menu').focus()}
+  }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))toggle(false)}}>
+    <a href="#home" aria-label="Karthik Vana home" onClick={()=>toggle(false)}><img src="/kv.svg" width="50" height="32" alt=""/></a>
+    <button className="menu" aria-expanded={open} aria-controls="links" onClick={()=>toggle(!open)} aria-label={open?'Close menu':'Open menu'}><Icon name={open?'close':'menu'} size={25}/></button>
+    <nav id="links" aria-label="Main">{['Work','Experience','Research','About'].map(s=><a href={'#'+s.toLowerCase()} key={s} onClick={()=>toggle(false)}>{s}</a>)}</nav>
+    <a className="pill contact" href="#contact" onClick={()=>toggle(false)}>Get in touch <Icon name="upRight" size={16}/></a>
+  </header>
 }
 
-export default App;
+export default function App(){
+  return <>
+    <a className="skip" href="#work">Skip to work</a>
+    <Nav/>
+    <main>
+      <div className="story"><Signal/><Hero/><Work/></div>
+      <More/>
+      <Profile/>
+    </main>
+    <Contact/>
+    <Nova/>
+  </>
+}
