@@ -26,4 +26,3 @@ The API limits body size, message roles and length. It filters streamed events a
 ## Tests
 
 Run `npm run lint`, `npm test`, `npm audit` and `npm run build`. Install browser binaries with `npx playwright install chromium firefox webkit`, then run `npx playwright test`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome. Optionally set `TEST_URL` to an accessible preview deployment. Browser tests intercept model requests to avoid spending quota. They cover navigation, projects, the CV, chat, layout, accessibility and WebGL fallback.
-

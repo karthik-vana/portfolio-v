@@ -1,10 +1,20 @@
-import {chromium} from 'playwright'
-import {env} from 'node:process'
-import {person as me,projects,experience,education,research,skills,certifications,achievements,community} from '../src/portfolio.js'
+import { chromium } from 'playwright'
+import { env } from 'node:process'
+import {
+  person as me,
+  projects,
+  experience,
+  education,
+  research,
+  skills,
+  certifications,
+  achievements,
+  community,
+} from '../src/portfolio.js'
 
-const browser=await chromium.launch({channel:env.BROWSER_CHANNEL||undefined})
-try{
-  const page=await browser.newPage()
+const browser = await chromium.launch({ channel: env.BROWSER_CHANNEL || undefined })
+try {
+  const page = await browser.newPage()
   await page.setContent(`<!doctype html><html lang="en"><title>Karthik Vana | AI/ML Engineer</title>
   <style>
     @page{size:A4;margin:12mm 15mm}
@@ -29,19 +39,29 @@ try{
   <a href="${me.linkedin}">linkedin.com/in/karthik-vana</a> &nbsp; / &nbsp;
   <a href="${me.github}">github.com/karthik-vana</a></p>
   <h2>Experience</h2>
-  ${experience.map(j=>`<article><div class="row"><b>${j.org} · ${j.role}</b><span>${j.date}</span></div>${j.text}</article>`).join('')}
+  ${experience.map((j) => `<article><div class="row"><b>${j.org} · ${j.role}</b><span>${j.date}</span></div>${j.text}</article>`).join('')}
   <h2>Selected projects</h2>
-  <div class="projects">${projects.map(p=>`<p><b><a href="${p.repo}">${p.title}</a></b> · ${p.stack.join(', ')}<br>${p.summary}</p>`).join('')}</div>
+  <div class="projects">${projects.map((p) => `<p><b><a href="${p.repo}">${p.title}</a></b> · ${p.stack.join(', ')}<br>${p.summary}</p>`).join('')}</div>
   <h2>Education</h2>
-  ${education.map(e=>`<article><div class="row"><b>${e.title}</b><span>${e.date}</span></div>${e.school}</article>`).join('')}
+  ${education.map((e) => `<article><div class="row"><b>${e.title}</b><span>${e.date}</span></div>${e.school}</article>`).join('')}
   <p>${achievements[0]}</p>
   <h2>Research & publication</h2>
-  ${research.map(p=>`<p><a href="${p.url}">${p.title}</a> · ${p.status} · ${p.venue} · ${p.date}</p>`).join('')}
+  ${research.map((p) => `<p><a href="${p.url}">${p.title}</a> · ${p.status} · ${p.venue} · ${p.date}</p>`).join('')}
   <h2>Skills</h2>
-  ${Object.entries(skills).slice(0,5).map(([k,v])=>`<p><b>${k}</b> · ${v}</p>`).join('')}
+  ${Object.entries(skills)
+    .slice(0, 5)
+    .map(([k, v]) => `<p><b>${k}</b> · ${v}</p>`)
+    .join('')}
   <h2>Selected credentials & community</h2>
-  <p>${[0,1,3].map(i=>`<a href="${certifications[i].url}">${certifications[i].title}</a>`).join(' · ')}</p>
+  <p>${[0, 1, 3].map((i) => `<a href="${certifications[i].url}">${certifications[i].title}</a>`).join(' · ')}</p>
   <p>${achievements[1]} ${community.join(' ')}</p>
   </body></html>`)
-  await page.pdf({path:'public/Karthik-Vana.pdf',format:'A4',printBackground:true,tagged:true})
-}finally{await browser.close()}
+  await page.pdf({
+    path: 'public/Karthik-Vana.pdf',
+    format: 'A4',
+    printBackground: true,
+    tagged: true,
+  })
+} finally {
+  await browser.close()
+}

@@ -3,15 +3,15 @@
 export function seeds(cols, rows) {
   const array = new Float32Array(cols * rows * 4)
   let state = 117
-  const random = () => (state = state * 16807 % 2147483647) / 2147483647
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647
   for (let j = 0; j < rows; j++) {
     const kind = j % 8
     for (let i = 0; i < cols; i++) {
       const k = (j * cols + i) * 4
-      array[k] = (i + random() * .5) / cols
-      array[k+1] = j / rows
-      array[k+2] = random()
-      array[k+3] = (kind === 0 ? 0 : kind < 5 ? 1 : 2) + random()
+      array[k] = (i + random() * 0.5) / cols
+      array[k + 1] = j / rows
+      array[k + 2] = random()
+      array[k + 3] = (kind === 0 ? 0 : kind < 5 ? 1 : 2) + random()
     }
   }
   return array
