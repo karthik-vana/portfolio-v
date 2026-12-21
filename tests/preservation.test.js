@@ -18,6 +18,17 @@ test('original public paths and bytes', () => {
     assert.ok(existsSync('public' + path), path)
   }
 })
+test('production styles use same-origin font files allowed by the Vercel policy', () => {
+  if (!existsSync('dist/assets')) return
+  const styles = readdirSync('dist/assets').filter((file) => file.endsWith('.css'))
+  assert.ok(styles.length)
+  for (const file of styles) {
+    const css = readFileSync('dist/assets/' + file, 'utf8')
+    for (const [rule] of css.matchAll(/@font-face\s*\{[^}]*\}/gi)) {
+      assert.ok(!/url\(\s*['"]?data:/i.test(rule), 'Inline font in ' + file)
+    }
+  }
+})
 test('no client keys, provider requests or spoken responses in source and build', () => {
   for (const d of ['src', 'dist/assets']) {
     if (!existsSync(d)) continue
