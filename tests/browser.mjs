@@ -47,6 +47,13 @@ async function run(browser, name, width, height, mode) {
     assert.equal(await p.locator('.rail article').count(), projects.length)
     assert.equal(await p.locator('.role').count(), 5)
     assert.equal(await p.locator('.hero video').count(), 2)
+    if (mobile && !mode) {
+      await p.waitForFunction(() => {
+        const intro = document.querySelector('.hero video')
+        return intro.readyState >= 2 && intro.videoWidth > 0 && intro.currentTime > 0
+      })
+      await p.waitForLoadState('load')
+    }
     if (mode) {
       assert.ok(
         await p
