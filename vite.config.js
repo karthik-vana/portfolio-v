@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import vercel from './vercel.json'
 import chat from './api/chat.js'
 import retired from './api/tts.js'
 
@@ -12,11 +13,18 @@ export default defineConfig(({ mode }) => {
     server.middlewares.use('/api/tts', retired)
   }
   return {
+    preview: {
+      headers: Object.fromEntries(
+        vercel.headers.flatMap((rule) => rule.headers.map(({ key, value }) => [key, value])),
+      ),
+    },
     plugins: [
       react(),
       { name: 'local-api', configureServer: attach, configurePreviewServer: attach },
     ],
     build: {
+      // Keep small font subsets on the same origin under the production CSP.
+      assetsInlineLimit: 0,
       rollupOptions: {
         output: {
           manualChunks(id) {
