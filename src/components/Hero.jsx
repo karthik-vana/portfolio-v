@@ -14,12 +14,15 @@ import { cv, socials, whatsapp } from '../profile'
 import { useInView } from '../hooks/useLenis'
 
 const limited = navigator.connection?.saveData
+const probe = document.createElement('video')
+const h264 = probe.canPlayType('video/mp4; codecs="avc1.4D401F"')
+const vp9 = probe.canPlayType('video/webm; codecs="vp9"')
 function source(index) {
-  const test = document.createElement('video')
-  return (!test.canPlayType('video/mp4') || limited || matchMedia('(max-width: 680px)').matches) &&
-    test.canPlayType('video/webm; codecs="vp9"')
-    ? '/media/intro-' + index + '.webm'
-    : '/hero-video' + index + '.mp4'
+  // Some WebKit builds report VP9 support but never deliver a decoded frame.
+  if (!h264 && vp9) return '/media/intro-' + index + '.webm'
+  if (limited || matchMedia('(max-width: 680px)').matches)
+    return '/media/intro-' + index + '.mp4'
+  return '/hero-video' + index + '.mp4'
 }
 
 export default function Hero({ reduced }) {
@@ -93,8 +96,9 @@ export default function Hero({ reduced }) {
   const replay = () => window.dispatchEvent(new Event('replay-intro'))
 
   function fallback(video, n) {
-    if (video.src.endsWith('.webm')) video.src = '/hero-video' + n + '.mp4'
-    else setFailed(true)
+    if (!video.src.includes('/media/intro-')) return setFailed(true)
+    video.src = '/hero-video' + n + '.mp4'
+    if (active && part === n) video.play().catch(() => setOverride(false))
   }
 
   return (
